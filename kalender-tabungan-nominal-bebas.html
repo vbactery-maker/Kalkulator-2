@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d12">
+<title>Kalender Tabungan</title>
+<style>
+:root{--bg:#090d12;--panel:#111821;--panel2:#17212c;--line:#263342;--text:#edf4fb;--muted:#8fa0b2;--green:#35d58a;--cyan:#5bc8e8;--gold:#f4c66a;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#1a2a36 0,transparent 45%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{border:1px solid #286347;background:#10251d;color:#8ce9b9;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700}
+.balance{background:linear-gradient(135deg,#14251f,#12202a 65%,#14202b);border:1px solid #285440;border-radius:22px;padding:22px;margin-bottom:14px;box-shadow:0 12px 35px #0005}
+.balance-label{color:#a9c8b8;font-size:13px}.amount{font-size:clamp(30px,7vw,46px);font-weight:850;letter-spacing:-1.5px;margin:6px 0 16px}.progress-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#bdd2c8;margin-bottom:8px}.track{height:10px;background:#263a33;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#25b875,#7bf0b2);border-radius:20px;transition:width .25s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.stat strong{font-size:16px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}.section-title{font-weight:800;font-size:15px}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.month{font-size:18px;font-weight:800;text-transform:capitalize}.nav{display:flex;gap:7px}.icon-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekdays div{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}.day{min-height:72px;border:1px solid #253342;background:#131c26;border-radius:12px;padding:8px 5px;position:relative;text-align:left;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.day:disabled{opacity:.28;cursor:default}.day .num{font-size:13px;font-weight:750;line-height:1}.day .mark{font-size:10px;color:var(--muted);min-height:13px}.day.selected{border-color:#3d9b70;background:#14281f}.day.payday{outline:2px solid var(--green);outline-offset:-3px}.day .salary-dot{position:absolute;right:6px;top:5px;width:6px;height:6px;background:var(--green);border-radius:50%}.day .check{font-size:15px;color:var(--green);font-weight:900}.day .salary-tag{font-size:9px;color:#8ce9b9;background:#173b2b;padding:2px 4px;border-radius:5px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:11px;margin-top:12px}.legend b{color:var(--text)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--green)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.history-list{display:flex;flex-direction:column;gap:8px}.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;background:#141e28;border:1px solid #243241;border-radius:12px}.entry-title{font-size:13px;font-weight:750}.entry-meta{font-size:11px;color:var(--muted);margin-top:3px}.entry-amount{font-size:13px;font-weight:800;color:#8ce9b9;white-space:nowrap}.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 8px}
+button{font:inherit}.primary{background:var(--green);color:#062015;border:0;border-radius:11px;padding:11px 15px;font-weight:850;cursor:pointer}.secondary{background:#1a2632;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 13px;cursor:pointer}.modal-back{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal-back.show{display:flex}.modal{width:min(100%,430px);background:#111a23;border:1px solid #344555;border-radius:20px;padding:20px;box-shadow:0 25px 80px #0009}.modal h2{margin:0 0 5px;font-size:19px}.modal p{margin:0 0 17px;color:var(--muted);font-size:12px}.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.choice{padding:13px 5px;background:#182431;color:var(--text);border:1px solid #304153;border-radius:12px;cursor:pointer}.choice strong{display:block;font-size:16px}.choice small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.choice.active{border-color:var(--green);background:#153426;box-shadow:inset 0 0 0 1px #35d58a}
+.field{display:block;margin:12px 0 6px;font-size:12px;color:#bdc9d4}.input{width:100%;padding:12px;border-radius:11px;border:1px solid #354657;background:#0b1219;color:var(--text);font-size:16px;outline:none}.input:focus{border-color:var(--green)}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.modal-actions button{min-width:95px}
+.roadmap-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.roadmap-item{position:relative;background:#141e28;border:1px solid #2b3b4b;border-radius:14px;padding:13px 14px 13px 18px}.roadmap-item:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;background:var(--cyan);border-radius:4px}.roadmap-item h3{font-size:14px;margin:0 0 6px}.roadmap-item p{font-size:12px;color:var(--muted);margin:4px 0;white-space:pre-wrap}.roadmap-meta{font-size:10px;color:#8ce9b9;margin-bottom:5px}.item-actions{display:flex;gap:7px;margin-top:9px}.item-actions button{font-size:11px;padding:6px 9px}.swipe-tip{font-size:10px;color:var(--muted)}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-row>div{min-width:0}.day.today{box-shadow:inset 0 0 0 1px var(--gold)}
+.footer{color:#647587;text-align:center;font-size:10px;margin-top:18px}
+@media(max-width:430px){.wrap{padding:16px 11px 35px}.section{padding:12px}.day{min-height:64px;padding:7px 2px;border-radius:9px}.day .num{font-size:12px}.day .mark{font-size:9px}.weekdays,.days{gap:4px}.stats{gap:8px}.stat{padding:12px}.entry{padding:10px}}
+
+/* Calculator-inspired skin */
+:root{--bg:#000;--panel:#171717;--panel2:#292929;--line:#383838;--text:#f7f7f7;--muted:#a3a3a3;--green:#ff9418;--cyan:#ffb04d;--gold:#ffb04d;--red:#ff7777}
+body{background:#000;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;padding:28px 18px 44px}
+.top{margin-bottom:22px;align-items:center}
+.brand{font-size:17px;letter-spacing:1.2px}.brand span{color:#ff9418}
+.sub{color:#929292}
+.pill{background:#292929;border:1px solid #444;color:#eee;border-radius:999px;padding:10px 15px}
+.balance{background:transparent;border:0;border-radius:0;padding:100px 12px 28px;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;box-shadow:none}
+.balance-label{color:#999;font-size:13px;letter-spacing:.5px}
+.amount{font-size:clamp(34px,8vw,58px);font-weight:350;letter-spacing:-2px;line-height:1.15;margin:12px 0 20px;overflow-wrap:anywhere}
+.progress-head{color:#aaa;font-size:11px}.progress-head strong{color:#ffad43}
+.track{height:7px;background:#303030;border-radius:30px}.fill{background:#ff9418}
+#eta{color:#aaa!important;text-align:right}
+.stats{gap:10px;margin:0 0 18px}
+.stat{background:#202020;border:1px solid #303030;border-radius:22px;padding:18px 16px;min-height:82px}
+.stat small{color:#aaa;font-size:11px}.stat strong{font-size:17px;color:#fff}
+.section{background:#111;border:1px solid #292929;border-radius:25px;padding:18px;margin-top:14px}
+.section-title{font-size:15px;font-weight:750}
+.calendar-head{margin-bottom:14px}
+.month{font-size:19px}
+.icon-btn{width:43px;height:43px;border:0;border-radius:50%;background:#292929;color:#fff;font-size:24px}
+.secondary{background:#292929;border:0;color:#f5f5f5;border-radius:999px;padding:10px 15px}
+.weekdays,.days{gap:7px}
+.weekdays div{color:#999;font-size:11px}
+.day{min-height:55px;padding:5px 2px;border:0;border-radius:50%;background:#292929;justify-content:center;gap:3px}
+.day .num{font-size:13px}
+.day .mark{font-size:9px}
+.day.selected{background:#56330f;border:1px solid #ff9418}
+.day.payday{outline:2px solid #ff9418;outline-offset:-3px}
+.day.today{box-shadow:inset 0 0 0 2px #ffb04d}
+.day .salary-dot{background:#ff9418}
+.day .salary-tag{background:#55320e;color:#ffd29a}
+.legend{color:#aaa}
+.dot{background:#ff9418}
+.hint{color:#aaa}
+.entry,.roadmap-item{background:#202020;border:1px solid #333;border-radius:17px}
+.entry-amount{color:#ffb04d}
+.roadmap-item:before{background:#ff9418}
+.primary{background:#ff9418;color:#17100a;border-radius:999px;padding:12px 19px}
+.modal{background:#171717;border:1px solid #444;border-radius:24px}
+.choice{background:#292929;border:1px solid #444;border-radius:18px}
+.choice.active{border-color:#ff9418;background:#4a2b0c;box-shadow:inset 0 0 0 1px #ff9418}
+.input{background:#090909;border:1px solid #444;border-radius:15px}
+.input:focus{border-color:#ff9418}
+.footer{color:#777}
+@media(max-width:430px){
+ .wrap{padding:20px 11px 32px}
+ .balance{min-height:300px;padding:82px 8px 24px}
+ .section{padding:14px;border-radius:21px}
+ .day{min-height:43px}
+ .weekdays,.days{gap:5px}
+ .stats{gap:8px}
+ .stat{padding:14px 12px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">KALENDER <span>TABUNGAN</span></div><div class="sub">Catat setoran harian dan pemasukan gajian</div></div>
+    <button class="pill" id="editTarget" style="cursor:pointer">ATUR TARGET</button>
+  </header>
+
+  <section class="balance">
+    <div class="balance-label">Saldo terkumpul</div>
+    <div class="amount" id="balance">Rp0</div>
+    <div class="progress-head"><span>Progres tujuan</span><strong id="percent">0%</strong></div>
+    <div class="track"><div class="fill" id="progress"></div></div>
+    <div class="progress-head" style="margin:9px 0 0"><span id="remaining">Kurang Rp10.000.000</span><span id="targetLabel">Target Rp10.000.000</span></div><div class="hint" id="eta" style="color:#a9d8bf">Estimasi tercapai: menunggu data setoran.</div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><small>Total setoran harian</small><strong id="dailyTotal">Rp0</strong></div>
+    <div class="stat"><small>Total pemasukan gajian</small><strong id="salaryTotal">Rp0</strong></div>
+  </div>
+
+  <section class="section">
+    <div class="calendar-head">
+      <div><div class="section-title">Kalender</div><div class="sub">Mulai 6 Desember 2026</div></div>
+      <div class="nav"><button class="icon-btn" id="prev" aria-label="Bulan sebelumnya">‹</button><button class="icon-btn" id="next" aria-label="Bulan berikutnya">›</button></div>
+    </div>
+    <div class="calendar-head" style="margin-bottom:10px"><div class="month" id="monthLabel"></div><button class="secondary" id="todayBtn" style="font-size:11px;padding:8px 10px">Ke awal</button></div>
+    <div class="weekdays"><div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div></div>
+    <div class="days" id="days"></div>
+    <div class="legend"><span><i class="dot"></i>Tanggal gajian (setiap 14 hari)</span><span>✓ Sudah dicatat</span></div>
+    <div class="hint">Pilih tanggal untuk mencatat P10, P15, atau P35. Pada tanggal gajian, lu juga bisa memasukkan nominal gaji. Satu tanggal hanya boleh punya satu setoran harian, tetapi boleh ditambah pemasukan gaji. Geser kalender ke kanan/kiri untuk pindah bulan.</div>
+  </section>
+
+  <section class="section">
+    <div class="history-head"><div><div class="section-title">Riwayat transaksi</div><div class="sub">Semua setoran dan pemasukan yang sudah dicatat</div></div><span class="pill" id="historyCount">0 transaksi</span></div>
+    <div class="history-list" id="history"></div>
+  </section>
+
+  <section class="section" id="notesSection">
+    <div class="history-head"><div><div class="section-title">Catatan kecil</div><div class="sub">Pisahkan ide, pengingat, dan hal yang perlu diperhatikan</div></div><button class="secondary" id="addNote">+ Catatan</button></div>
+    <div id="notesList" class="history-list"></div>
+  </section>
+  <section class="section" id="roadmapSection">
+    <div class="history-head"><div><div class="section-title">Roadmap & pemecahan masalah</div><div class="sub">Susun tujuan, langkah, hambatan, dan variabel yang perlu dihitung</div></div><button class="secondary" id="addRoadmap">+ Tahap</button></div>
+    <div class="hint">Buat bagan sesuai kebutuhan. Setiap tahap bisa berisi tujuan, tindakan, variabel/risiko, tenggat, dan status.</div>
+    <div id="roadmapList" class="roadmap-list"></div>
+  </section>
+  <section class="section">
+    <div class="history-head"><div><div class="section-title">Pengingat harian</div><div class="sub">Notifikasi saat kalender hari ini belum diisi</div></div><button class="secondary" id="enableReminder">Aktifkan</button></div>
+    <div class="hint" id="reminderStatus">Pengingat browser memerlukan izin notifikasi. Notifikasi terjadwal berjalan saat halaman aplikasi terbuka.</div>
+    <label class="field" for="reminderTime">Jam pengingat</label><input class="input" id="reminderTime" type="time" value="20:00">
+  </section>
+  <div class="footer">Data disimpan di browser perangkat ini. Jangan hapus data situs/browser agar catatan tetap ada.</div>
+</div>
+
+<div class="modal-back" id="simpleBack"><div class="modal"><h2 id="simpleTitle">Pengaturan</h2><p id="simpleSub"></p><div id="simpleFields"></div><div class="modal-actions"><button class="secondary" id="simpleCancel">Batal</button><button class="primary" id="simpleSave">Simpan</button></div></div></div>
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <h2 id="modalTitle">Tanggal</h2><p id="modalSub">Pilih transaksi untuk tanggal ini.</p>
+    <div class="section-title" style="font-size:12px;margin-bottom:9px">SETORAN HARIAN</div>
+    <div class="choice-grid">
+      <button class="choice" data-choice="P10"><strong>P10</strong><small id="p10Label">Rp10.000</small></button>
+      <button class="choice" data-choice="P15"><strong>P15</strong><small id="p15Label">Rp15.000</small></button>
+      <button class="choice" data-choice="P35"><strong>P35</strong><small id="p35Label">Rp35.000</small></button>
+    </div>
+    <button class="secondary" type="button" id="editDailyAmounts" style="width:100%;font-size:12px">Atur nominal P10 / P15 / P35</button>
+    <label class="field" for="salaryInput">GAJIAN <span id="paydayLabel" style="color:var(--green)"></span></label>
+    <input class="input" id="salaryInput" type="number" min="1" step="1000" placeholder="Masukkan nominal gaji (Rp)">
+    <div class="hint" id="existingHint"></div>
+    <div class="modal-actions"><button class="secondary" id="cancel">Batal</button><button class="primary" id="save">Simpan</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const START='2026-12-06', PAYDAY_START='2026-12-19', KEY='kalenderTabunganV1';
+  const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+  const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+  const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  const startDate=parseDate(START),paydayDate=parseDate(PAYDAY_START),$=id=>document.getElementById(id);
+  let data={};try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){data={}}
+  // Keep older V1 records intact while adding editable settings, notes and roadmap.
+  data.settings=data.settings||{target:10000000,reminderTime:'20:00'};data.settings.dailyAmounts=data.settings.dailyAmounts||{P10:10000,P15:15000,P35:35000};data.notes=data.notes||[];data.roadmap=data.roadmap||[];
+  let viewed=new Date(2026,11,1),activeDate=null,selectedChoice=null,simpleAction=null,simpleIndex=null;
+  const saveData=()=>localStorage.setItem(KEY,JSON.stringify(data));
+  const isPayday=key=>{const d=parseDate(key),diff=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(paydayDate.getFullYear(),paydayDate.getMonth(),paydayDate.getDate()))/86400000);return diff>=0&&diff%14===0};
+  const totals=()=>{let daily=0,salary=0;Object.entries(data).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)){daily+=Number(v.daily||0);salary+=Number(v.salary||0)}});return{daily,salary,total:daily+salary}};
+  function estimate(total,target){if(total>=target)return 'Target sudah tercapai!';const today=new Date();today.setHours(0,0,0,0);const elapsed=Math.max(1,Math.floor((today-startDate)/86400000)+1);const pace=total/elapsed;if(pace<=0)return 'Estimasi tercapai: menunggu data setoran.';const days=Math.ceil((target-total)/pace);const date=addDays(today,days);return `Estimasi: ${days.toLocaleString('id-ID')} hari lagi · sekitar ${new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(date)}. Berdasarkan rata-rata ${rupiah(pace)}/hari sejak ${new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(startDate)}.`}
+  function renderSummary(){const t=totals(),target=Math.max(1,Number(data.settings.target)||10000000),pct=Math.min(100,t.total/target*100);$('balance').textContent=rupiah(t.total);$('dailyTotal').textContent=rupiah(t.daily);$('salaryTotal').textContent=rupiah(t.salary);$('percent').textContent=`${pct.toFixed(1).replace('.0','')}%`;$('progress').style.width=`${pct}%`;$('remaining').textContent=t.total>=target?'Target tercapai!':`Kurang ${rupiah(target-t.total)}`;$('targetLabel').textContent=`Target ${rupiah(target)}`;$('eta').textContent=estimate(t.total,target)}
+  function renderCalendar(){const y=viewed.getFullYear(),m=viewed.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(viewed);const first=new Date(y,m,1),offset=first.getDay(),count=new Date(y,m+1,0).getDate(),cells=Math.ceil((offset+count)/7)*7,box=$('days');box.innerHTML='';for(let i=0;i<cells;i++){const n=i-offset+1;if(n<1||n>count){box.appendChild(document.createElement('div'));continue}const d=new Date(y,m,n),key=dateKey(d),item=data[key]||{},before=key<START,pay=isPayday(key),hasDaily=!!item.daily,hasSalary=Number(item.salary||0)>0,b=document.createElement('button');b.className='day'+(hasDaily?' selected':'')+(pay?' payday':'')+(key===dateKey(new Date())?' today':'');b.disabled=before;b.setAttribute('aria-label',`${n}${pay?', tanggal gajian':''}`);let mark=hasDaily?'<span class="check">✓</span>':(hasSalary?'<span class="salary-tag">GAJI ✓</span>':`<span class="mark">${pay?'GAJIAN':''}</span>`);b.innerHTML=`${pay?'<i class="salary-dot"></i>':''}<span class="num">${n}</span>${mark}${hasSalary&&hasDaily?'<span class="salary-tag">GAJI ✓</span>':''}`;b.addEventListener('click',()=>openModal(key));box.appendChild(b)}}
+  function dailyLabel(amount){const a=data.settings.dailyAmounts||{P10:10000,P15:15000,P35:35000};const key=Object.keys(a).find(k=>Number(a[k])===Number(amount));return key||'Setoran harian'}
+  function renderHistory(){const list=$('history');list.innerHTML='';const entries=[];Object.entries(data).forEach(([date,v])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;if(v.daily)entries.push({date,type:`Setoran ${dailyLabel(v.daily)}`,amount:Number(v.daily)});if(v.salary)entries.push({date,type:'Pemasukan gajian',amount:Number(v.salary)})});entries.sort((a,b)=>b.date.localeCompare(a.date));$('historyCount').textContent=`${entries.length} transaksi`;if(!entries.length){list.innerHTML='<div class="empty">Belum ada transaksi.</div>';return}entries.forEach(e=>{const row=document.createElement('div');row.className='entry';row.innerHTML=`<div><div class="entry-title">${e.type}</div><div class="entry-meta">${new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(parseDate(e.date))}</div></div><div class="entry-amount">+ ${rupiah(e.amount)}</div>`;list.appendChild(row)})}
+  function renderNotes(){const box=$('notesList');box.innerHTML='';if(!data.notes.length){box.innerHTML='<div class="empty">Belum ada catatan kecil.</div>';return}data.notes.forEach((n,i)=>{const el=document.createElement('div');el.className='roadmap-item';el.innerHTML=`<h3>${escapeHtml(n.title||'Catatan')}</h3><p>${escapeHtml(n.body||'')}</p><div class="item-actions"><button class="secondary" data-edit="${i}">Edit</button><button class="secondary" data-del="${i}">Hapus</button></div>`;box.appendChild(el)});box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>noteForm(Number(b.dataset.edit)));box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Hapus catatan ini?')){data.notes.splice(Number(b.dataset.del),1);saveData();renderNotes()}})}
+  function renderRoadmap(){const box=$('roadmapList');box.innerHTML='';if(!data.roadmap.length){box.innerHTML='<div class="empty">Belum ada tahap. Tambahkan tujuan atau masalah pertama.</div>';return}data.roadmap.forEach((r,i)=>{const el=document.createElement('div');el.className='roadmap-item';el.innerHTML=`<div class="roadmap-meta">TAHAP ${i+1} · ${escapeHtml(r.status||'Belum dimulai')}${r.date?' · '+escapeHtml(r.date):''}</div><h3>${escapeHtml(r.title||'Tanpa judul')}</h3>${r.action?`<p><b>Langkah:</b> ${escapeHtml(r.action)}</p>`:''}${r.variables?`<p><b>Variabel / hambatan:</b> ${escapeHtml(r.variables)}</p>`:''}${r.solution?`<p><b>Solusi / catatan:</b> ${escapeHtml(r.solution)}</p>`:''}<div class="item-actions"><button class="secondary" data-edit="${i}">Edit</button><button class="secondary" data-up="${i}">↑</button><button class="secondary" data-down="${i}">↓</button><button class="secondary" data-del="${i}">Hapus</button></div>`;box.appendChild(el)});box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>roadmapForm(Number(b.dataset.edit)));box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Hapus tahap ini?')){data.roadmap.splice(Number(b.dataset.del),1);saveData();renderRoadmap()}});box.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>moveRoad(Number(b.dataset.up),-1));box.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>moveRoad(Number(b.dataset.down),1))}
+  function moveRoad(i,d){const j=i+d;if(j<0||j>=data.roadmap.length)return;[data.roadmap[i],data.roadmap[j]]=[data.roadmap[j],data.roadmap[i]];saveData();renderRoadmap()}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function render(){refreshDailyChoices();renderSummary();renderCalendar();renderHistory();renderNotes();renderRoadmap();$('reminderTime').value=data.settings.reminderTime||'20:00';reminderStatus()}
+  function refreshDailyChoices(){const a=data.settings.dailyAmounts||{P10:10000,P15:15000,P35:35000};['P10','P15','P35'].forEach(k=>{const btn=document.querySelector(`.choice[data-choice="${k}"]`);if(btn){btn.dataset.amount=String(Number(a[k]));btn.querySelector('small').textContent=rupiah(a[k])}})}
+  function openModal(key){activeDate=key;const item=data[key]||{};selectedChoice=item.daily?String(item.daily):null;refreshDailyChoices();$('modalTitle').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseDate(key));$('modalSub').textContent=isPayday(key)?'Tanggal ini jadwal gajian. Bisa catat setoran dan gaji.':'Pilih satu setoran harian.';$('paydayLabel').textContent=isPayday(key)?'• JADWAL GAJIAN':'• Bukan tanggal gajian';$('salaryInput').value=item.salary||'';$('salaryInput').disabled=!isPayday(key);$('salaryInput').placeholder=isPayday(key)?'Masukkan nominal gaji (Rp)':'Hanya tersedia pada tanggal gajian';$('existingHint').textContent=(item.daily||item.salary)?'Transaksi tanggal ini sudah tercatat.':'Satu tanggal hanya dapat memiliki satu setoran harian.';document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('active',Number(b.dataset.amount)===Number(selectedChoice)));$('modalBack').classList.add('show')}
+  function closeModal(){$('modalBack').classList.remove('show');activeDate=null}
+  document.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>{selectedChoice=btn.dataset.amount;document.querySelectorAll('.choice').forEach(x=>x.classList.toggle('active',x===btn))});
+  $('editDailyAmounts').onclick=()=>{const a=data.settings.dailyAmounts;showSimple('Atur nominal setoran','Isi nominal bebas untuk masing-masing pilihan. Nilai lama yang sudah tercatat tidak berubah.',`<label class="field">Nominal P10 (Rp)</label><input class="input" id="fP10" type="number" min="1" step="1" value="${Number(a.P10)}"><label class="field">Nominal P15 (Rp)</label><input class="input" id="fP15" type="number" min="1" step="1" value="${Number(a.P15)}"><label class="field">Nominal P35 (Rp)</label><input class="input" id="fP35" type="number" min="1" step="1" value="${Number(a.P35)}">`,'dailyAmounts')};
+  $('cancel').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};$('save').onclick=()=>{if(!activeDate)return;const item=data[activeDate]||{};if(selectedChoice)item.daily=Number(selectedChoice);else delete item.daily;const salaryText=$('salaryInput').value.trim();if(isPayday(activeDate)){if(!salaryText)delete item.salary;else{const amount=Number(salaryText);if(!Number.isFinite(amount)||amount<=0){alert('Masukkan nominal gaji yang valid.');return}item.salary=Math.round(amount)}}if(!item.daily&&!item.salary)delete data[activeDate];else data[activeDate]=item;saveData();closeModal();render()};
+  $('prev').onclick=()=>{viewed=new Date(viewed.getFullYear(),viewed.getMonth()-1,1);renderCalendar()};$('next').onclick=()=>{viewed=new Date(viewed.getFullYear(),viewed.getMonth()+1,1);renderCalendar()};$('todayBtn').onclick=()=>{viewed=new Date(2026,11,1);renderCalendar()};
+  // Touch swipe navigation: left = next month, right = previous month.
+  let touchX=null,touchY=null;const cal=$('days');cal.addEventListener('touchstart',e=>{if(e.touches.length===1){touchX=e.touches[0].clientX;touchY=e.touches[0].clientY}},{passive:true});cal.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){viewed=new Date(viewed.getFullYear(),viewed.getMonth()+(dx<0?1:-1),1);renderCalendar()}touchX=touchY=null},{passive:true});
+  function showSimple(title,sub,fields,action,index){simpleAction=action;simpleIndex=index;$('simpleTitle').textContent=title;$('simpleSub').textContent=sub;$('simpleFields').innerHTML=fields;$('simpleBack').classList.add('show')}
+  function simpleClose(){$('simpleBack').classList.remove('show');simpleAction=null} $('simpleCancel').onclick=simpleClose;$('simpleBack').onclick=e=>{if(e.target===$('simpleBack'))simpleClose()};
+  $('editTarget').onclick=()=>showSimple('Ubah target tabungan','Target dapat diubah kapan saja tanpa menghapus riwayat.',`<label class="field">Nominal target (Rp)</label><input class="input" id="fTarget" type="number" min="1" value="${Number(data.settings.target)||10000000}">`,'target');
+  $('addNote').onclick=()=>noteForm(-1);function noteForm(i){const n=i>=0?data.notes[i]:{title:'',body:''};showSimple(i>=0?'Edit catatan':'Catatan baru','Simpan ide atau pengingat secara terpisah dari transaksi.',`<label class="field">Judul</label><input class="input" id="fTitle" maxlength="70" value="${escapeHtml(n.title)}"><label class="field">Isi catatan</label><textarea class="input" id="fBody" rows="5">${escapeHtml(n.body)}</textarea>`,'note',i)}
+  $('addRoadmap').onclick=()=>roadmapForm(-1);function roadmapForm(i){const r=i>=0?data.roadmap[i]:{title:'',action:'',variables:'',solution:'',date:'',status:'Belum dimulai'};showSimple(i>=0?'Edit tahap roadmap':'Tahap roadmap baru','Buat bagan penyelesaian masalah dan tujuan sesuai kebutuhan.',`<label class="field">Nama tujuan / masalah</label><input class="input" id="fTitle" maxlength="90" value="${escapeHtml(r.title)}"><label class="field">Langkah yang akan dilakukan</label><textarea class="input" id="fAction" rows="3">${escapeHtml(r.action)}</textarea><label class="field">Variabel, risiko, atau hal yang perlu diperhitungkan</label><textarea class="input" id="fVariables" rows="3">${escapeHtml(r.variables)}</textarea><label class="field">Solusi / hasil pertimbangan</label><textarea class="input" id="fSolution" rows="3">${escapeHtml(r.solution)}</textarea><div class="field-row"><div><label class="field">Tenggat (opsional)</label><input class="input" id="fDate" type="date" value="${escapeHtml(r.date)}"></div><div><label class="field">Status</label><select class="input" id="fStatus"><option ${r.status==='Belum dimulai'?'selected':''}>Belum dimulai</option><option ${r.status==='Berjalan'?'selected':''}>Berjalan</option><option ${r.status==='Selesai'?'selected':''}>Selesai</option><option ${r.status==='Tertunda'?'selected':''}>Tertunda</option></select></div></div>`,'roadmap',i)}
+  $('simpleSave').onclick=()=>{if(simpleAction==='target'){const v=Number($('fTarget').value);if(!Number.isFinite(v)||v<=0){alert('Target harus lebih dari nol.');return}data.settings.target=Math.round(v)}else if(simpleAction==='dailyAmounts'){const vals={P10:Number($('fP10').value),P15:Number($('fP15').value),P35:Number($('fP35').value)};if(Object.values(vals).some(v=>!Number.isFinite(v)||v<=0)){alert('Semua nominal harus lebih dari nol.');return}data.settings.dailyAmounts=Object.fromEntries(Object.entries(vals).map(([k,v])=>[k,Math.round(v)]))}else if(simpleAction==='note'){const n={title:$('fTitle').value.trim(),body:$('fBody').value.trim()};if(!n.title&&!n.body){alert('Isi judul atau catatan.');return}if(simpleIndex>=0)data.notes[simpleIndex]=n;else data.notes.unshift(n)}else if(simpleAction==='roadmap'){const r={title:$('fTitle').value.trim(),action:$('fAction').value.trim(),variables:$('fVariables').value.trim(),solution:$('fSolution').value.trim(),date:$('fDate').value,status:$('fStatus').value};if(!r.title){alert('Nama tujuan atau masalah wajib diisi.');return}if(simpleIndex>=0)data.roadmap[simpleIndex]=r;else data.roadmap.push(r)}saveData();simpleClose();render()};
+  function reminderStatus(){if(!('Notification'in window)){$('reminderStatus').textContent='Browser ini tidak mendukung notifikasi.';return}$('reminderStatus').textContent=Notification.permission==='granted'?'Notifikasi diizinkan. Pengingat muncul saat halaman terbuka pada jam pilihan jika hari ini belum dicatat.':Notification.permission==='denied'?'Izin notifikasi ditolak. Ubah izin situs melalui pengaturan browser.':'Aktifkan izin notifikasi. Pengingat terjadwal berjalan saat halaman aplikasi terbuka.'}
+  $('enableReminder').onclick=async()=>{if(!('Notification'in window)){alert('Browser tidak mendukung notifikasi.');return}const p=await Notification.requestPermission();reminderStatus();if(p==='granted')checkReminder(true)};$('reminderTime').onchange=()=>{data.settings.reminderTime=$('reminderTime').value||'20:00';saveData();};
+  function checkReminder(force=false){if(!('Notification'in window)||Notification.permission!=='granted')return;const now=new Date(),key=dateKey(now),item=data[key]||{},filled=!!item.daily||Number(item.salary||0)>0,minute=now.getHours()*60+now.getMinutes(),[h,m]=(data.settings.reminderTime||'20:00').split(':').map(Number),due=minute>=h*60+m;const stamp='reminderShown_'+key;if(!filled&&(force||due)&&!sessionStorage.getItem(stamp)){new Notification('Kalender mu belum diisi',{body:'Isi kalender hari ini dan catat langkah kecilmu.'});sessionStorage.setItem(stamp,'1')}}
+  checkReminder();setInterval(checkReminder,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminder()});
+  saveData();render();
+})();
+</script>
+</body>
+</html>
